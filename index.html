@@ -1,0 +1,138 @@
+**Don't commit this one.** `SnakeGame.java` is your older Java version, and it won't run on a website. Tap **×** to remove it.
+
+We'll paste the web code instead, so you don't need to download anything:
+
+1. Tap **copy** on the code box below.
+2. Open **github.com/singhreshav2009-beep/snake-game/new/main**
+3. In the file name box, type `index.html`
+4. Long-press the big box, tap **Paste**, then tap **Commit changes** (again if a pop-up asks).
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake</title>
+<style>
+body { margin:0; padding:12px; background:#111; color:#fff;
+ font-family:Arial,sans-serif; text-align:center;
+ touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+canvas { width:min(100%,400px,60vh); touch-action:none; }
+button { width:72px; height:56px; margin:4px; font-size:24px; border:0;
+ border-radius:10px; background:#333; color:#fff; }
+</style>
+</head>
+<body>
+<canvas id="c" width="400" height="400"></canvas>
+<p>Tap where you want to turn, or use arrows.</p>
+<div><button data-d="0,-1">▲</button></div>
+<div>
+<button data-d="-1,0">◀</button>
+<button data-d="0,1">▼</button>
+<button data-d="1,0">▶</button>
+</div>
+<script>
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+const N = 20, S = 20;
+let snake, dir, next, food, score, over;
+function hit(x, y) {
+  return snake.some(p => p[0] === x && p[1] === y);
+}
+function place() {
+  let p;
+  do {
+    p = [Math.random() * N | 0, Math.random() * N | 0];
+  } while (hit(p[0], p[1]));
+  return p;
+}
+function init() {
+  snake = [[5,5], [4,5], [3,5]];
+  dir = [1,0];
+  next = [1,0];
+  score = 0;
+  over = false;
+  food = place();
+  draw();
+}
+function steer(x, y) {
+  if (over) return init();
+  if (x !== -dir[0] || y !== -dir[1]) next = [x, y];
+}
+function tick() {
+  if (over) return;
+  dir = next;
+  const h = [(snake[0][0] + dir[0] + N) % N,
+             (snake[0][1] + dir[1] + N) % N];
+  if (hit(h[0], h[1])) {
+    over = true;
+  } else {
+    snake.unshift(h);
+    if (h[0] === food[0] && h[1] === food[1]) {
+      score += 10;
+      food = place();
+    } else {
+      snake.pop();
+    }
+  }
+  draw();
+}
+function draw() {
+  g.fillStyle = '#141414';
+  g.fillRect(0, 0, 400, 400);
+  g.strokeStyle = '#282828';
+  g.beginPath();
+  for (let i = 0; i <= N; i++) {
+    g.moveTo(i * S, 0);
+    g.lineTo(i * S, 400);
+    g.moveTo(0, i * S);
+    g.lineTo(400, i * S);
+  }
+  g.stroke();
+  g.fillStyle = '#ff3232';
+  g.fillRect(food[0] * S + 2, food[1] * S + 2, S - 4, S - 4);
+  snake.forEach((p, i) => {
+    g.fillStyle = i ? '#00a000' : '#00c800';
+    g.fillRect(p[0] * S + 1, p[1] * S + 1, S - 2, S - 2);
+  });
+  g.textAlign = 'left';
+  g.fillStyle = '#fff';
+  g.font = 'bold 16px Arial';
+  g.fillText('Score: ' + score, 10, 20);
+  if (over) {
+    g.textAlign = 'center';
+    g.fillStyle = '#ff0';
+    g.font = 'bold 36px Arial';
+    g.fillText('Game Over!', 200, 200);
+    g.font = '16px Arial';
+    g.fillText('Tap to restart', 200, 232);
+  }
+}
+c.addEventListener('pointerdown', e => {
+  const r = c.getBoundingClientRect();
+  const dx = (e.clientX - r.left) * 400 / r.width - (snake[0][0] * S + 10);
+  const dy = (e.clientY - r.top) * 400 / r.height - (snake[0][1] * S + 10);
+  if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1, 0);
+  else steer(0, dy > 0 ? 1 : -1);
+});
+document.querySelectorAll('button').forEach(b => {
+  b.addEventListener('pointerdown', () => {
+    const d = b.dataset.d.split(',').map(Number);
+    steer(d[0], d[1]);
+  });
+});
+addEventListener('keydown', e => {
+  const d = { ArrowUp:[0,-1], ArrowDown:[0,1],
+              ArrowLeft:[-1,0], ArrowRight:[1,0] }[e.key];
+  if (d) {
+    e.preventDefault();
+    steer(d[0], d[1]);
+  }
+});
+init();
+setInterval(tick, 125);
+</script>
+</body>
+</html>
+```
